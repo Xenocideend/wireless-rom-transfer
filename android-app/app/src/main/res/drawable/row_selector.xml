@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- white, so the outline still shows on a row already highlighted in the accent colour -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape><solid android:color="#22FFFFFF" /><stroke android:width="3dp" android:color="#FFFFFFFF" /><corners android:radius="6dp" /></shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape><solid android:color="#33B388FF" /><corners android:radius="6dp" /></shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

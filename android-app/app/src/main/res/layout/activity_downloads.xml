@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp">
+
+    <LinearLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="Downloads" android:textSize="18sp" android:textStyle="bold" android:textColor="#FFFFFFFF" />
+        <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/pause" style="@style/Compact" android:text="Pause" />
+                <Button android:id="@+id/clear_finished" style="@style/Compact" android:text="Clear finished" />
+                <Button android:id="@+id/cancel_all" style="@style/Compact" android:text="Cancel all" />
+                <Button android:id="@+id/back" style="@style/Compact" android:text="Back" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <TextView android:id="@+id/summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/muted" android:paddingTop="4dp" />
+    <ProgressBar android:id="@+id/progress" style="@android:style/Widget.DeviceDefault.ProgressBar.Horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000"
+        android:visibility="gone" />
+
+    <ListView android:id="@+id/items" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:choiceMode="singleChoice" android:paddingTop="6dp" />
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:textColor="@color/muted" android:padding="16dp" android:text="Nothing queued."
+        android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:textColor="@color/muted" android:textSize="12sp"
+            android:text="A choose · X move up · Y take off the list · START pause or go on · B back" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/move_up" style="@style/Compact" android:text="Move up" />
+            <Button android:id="@+id/remove" style="@style/Compact" android:text="Take off list" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@+id/root" android:orientation="vertical" android:padding="8dp"
+    android:focusableInTouchMode="true" android:descendantFocusability="beforeDescendants"
+    android:defaultFocusHighlightEnabled="false">
+
+    <LinearLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:id="@+id/title" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="PC library" android:textSize="18sp"
+                android:textStyle="bold" android:textColor="#FFFFFFFF" android:singleLine="true" />
+            <TextView android:id="@+id/connection" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/muted" android:textSize="12sp"
+                android:maxLines="2" />
+        </LinearLayout>
+        <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/downloads" style="@style/Compact" android:text="Downloads" />
+                <Button android:id="@+id/refresh" style="@style/Compact" android:text="Refresh" />
+                <Button android:id="@+id/settings" style="@style/Compact" android:text="Settings" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="horizontal" android:paddingTop="4dp">
+
+        <ListView android:id="@+id/systems" android:layout_width="0dp" android:layout_weight="2"
+            android:layout_height="match_parent" android:choiceMode="singleChoice"
+            android:background="@color/panel" android:nextFocusRight="@+id/games" />
+
+        <LinearLayout android:id="@+id/games_column" android:layout_width="0dp" android:layout_weight="6"
+            android:layout_height="match_parent" android:orientation="vertical"
+            android:paddingStart="8dp" android:paddingEnd="8dp">
+            <LinearLayout android:id="@+id/search_row" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <EditText android:id="@+id/search" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:hint="Search" android:singleLine="true"
+                    android:inputType="text" android:imeOptions="actionDone|flagNoExtractUi" android:textSize="14sp" />
+                <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:scrollbars="none">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical">
+                        <Button android:id="@+id/systems_back" style="@style/Compact" android:text="‹ Systems"
+                            android:visibility="gone" />
+                        <Spinner android:id="@+id/show" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                        <Spinner android:id="@+id/sort" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                        <Button android:id="@+id/filters" style="@style/Compact" android:text="Filters" />
+                        <Button android:id="@+id/view_toggle" style="@style/Compact" android:text="List" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+            </LinearLayout>
+            <TextView android:id="@+id/filter_summary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="12sp"
+                android:singleLine="true" android:visibility="gone" />
+            <GridView android:id="@+id/games" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="1" android:numColumns="auto_fit" android:columnWidth="150dp"
+                android:horizontalSpacing="10dp" android:verticalSpacing="10dp" android:stretchMode="columnWidth"
+                android:drawSelectorOnTop="false" android:listSelector="@android:color/transparent"
+                android:paddingTop="6dp" android:nextFocusLeft="@id/systems" />
+            <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/muted" android:visibility="gone" android:padding="16dp" />
+        </LinearLayout>
+
+        <include android:id="@+id/details_panel" layout="@layout/details" android:layout_width="0dp"
+            android:layout_weight="4" android:layout_height="match_parent" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/bottom_bar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:id="@+id/selection_summary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="#FFE0E0E6" android:singleLine="true"
+                android:ellipsize="end" android:textSize="13sp" />
+            <TextView android:id="@+id/download_status" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/muted" android:singleLine="true"
+                android:ellipsize="end" android:textSize="12sp" />
+            <ProgressBar android:id="@+id/download_progress" style="@android:style/Widget.DeviceDefault.ProgressBar.Horizontal"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000"
+                android:visibility="gone" />
+        </LinearLayout>
+        <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/select_shown" style="@style/Compact" android:text="Tick shown" />
+                <Button android:id="@+id/whole_system" style="@style/Compact" android:text="Whole system" />
+                <Button android:id="@+id/download" style="@style/Compact" android:text="Download" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+    <TextView android:id="@+id/pad_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+        style="@style/PadHint" android:paddingTop="2dp"
+        android:text="A tick  ·  X tick  ·  Y download  ·  L1/R1 system  ·  L2 list or grid  ·  R2 star  ·  SELECT more  ·  START downloads  ·  B back" />
+</LinearLayout>

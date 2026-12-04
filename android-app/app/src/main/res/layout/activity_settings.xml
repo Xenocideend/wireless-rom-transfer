@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:defaultFocusHighlightEnabled="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp"
+            android:textStyle="bold" android:textColor="#FFFFFFFF" android:text="Settings" />
+        <TextView android:id="@+id/pc" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/muted" android:paddingTop="8dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFFFF"
+            android:paddingTop="16dp" android:text="ROMs folder (ES-DE's ROMs folder, usually on the SD card)" />
+        <EditText android:id="@+id/rom_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:inputType="textUri" android:imeOptions="actionNext|flagNoExtractUi" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFFFF"
+            android:paddingTop="8dp" android:text="ES-DE folder (holds gamelists and downloaded_media)" />
+        <EditText android:id="@+id/esde_home" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:inputType="textUri" android:imeOptions="actionDone|flagNoExtractUi" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/find" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Find automatically" />
+            <Button android:id="@+id/save" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Save" />
+        </LinearLayout>
+        <TextView android:id="@+id/storage_state" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/warning" android:paddingTop="16dp" />
+        <Button android:id="@+id/grant" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Allow access to game folders" />
+        <Button android:id="@+id/repair" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Pair with a PC again" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFFFF"
+            android:paddingTop="16dp" android:text="Screen size (text, covers and buttons). Changes straight away." />
+        <Spinner android:id="@+id/ui_size" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/run_setup" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Run setup again" />
+        <TextView android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/muted" android:paddingTop="12dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/PadHint"
+            android:text="D-pad move  ·  A type or press  ·  START save  ·  B back without saving" />
+    </LinearLayout>
+</ScrollView>

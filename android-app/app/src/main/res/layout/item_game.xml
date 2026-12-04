@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="8dp" android:background="@drawable/game_tile">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="120dp">
+        <ImageView android:id="@+id/cover" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitCenter" android:contentDescription="Cover" />
+        <TextView android:id="@+id/badge_new" style="@style/Badge" android:layout_gravity="top|start"
+            android:text="NEW" />
+        <TextView android:id="@+id/badge_wanted" style="@style/Badge" android:layout_gravity="top|end"
+            android:text="♥" />
+        <TextView android:id="@+id/badge_ticked" style="@style/Badge" android:layout_gravity="bottom|end"
+            android:background="@color/on_device" android:text="✓" />
+    </FrameLayout>
+    <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="2" android:ellipsize="end" android:textColor="#FFFFFFFF" android:paddingTop="6dp" />
+    <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="12sp" android:singleLine="true" android:textColor="@color/accent" />
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="12sp" android:singleLine="true" />
+</LinearLayout>

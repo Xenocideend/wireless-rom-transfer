@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:padding="6dp" android:gravity="center_vertical"
+    android:background="@drawable/game_tile">
+    <ImageView android:id="@+id/cover" android:layout_width="56dp" android:layout_height="56dp"
+        android:scaleType="fitCenter" android:contentDescription="Cover" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="10dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/name" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end"
+                android:textColor="#FFFFFFFF" />
+            <TextView android:id="@+id/badge_new" style="@style/Badge" android:text="NEW" />
+            <TextView android:id="@+id/badge_wanted" style="@style/Badge" android:text="♥" />
+            <TextView android:id="@+id/badge_ticked" style="@style/Badge" android:background="@color/on_device"
+                android:text="✓" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/score" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="12sp" android:singleLine="true" android:textColor="@color/accent"
+                android:paddingEnd="8dp" />
+            <TextView android:id="@+id/meta" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:textSize="12sp" android:singleLine="true"
+                android:ellipsize="end" android:textColor="@color/muted" />
+        </LinearLayout>
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="12sp" android:singleLine="true" />
+    </LinearLayout>
+</LinearLayout>
