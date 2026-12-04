@@ -8,6 +8,10 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.os.IBinder;
@@ -101,6 +105,30 @@ public class DownloadService extends Service {
             lastLine = "Couldn't read the saved download list: " + e.getMessage();
         }
         snapshot = new Snapshot(false, "", 0, 0);
+        watchNetworks(context.getApplicationContext());
+    }
+
+    /**
+     * Joining or leaving a wifi network can change which of the PC's addresses works, so the next request tries
+     * the home one first again. Only real networks count, not Tailscale's VPN, which stays up through the change.
+     */
+    private static void watchNetworks(Context context) {
+        ConnectivityManager connectivity = context.getSystemService(ConnectivityManager.class);
+        NetworkRequest real = new NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+            .build();
+        connectivity.registerNetworkCallback(real, new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                Api.forgetWorkingAddress();
+            }
+
+            @Override
+            public void onLost(Network network) {
+                Api.forgetWorkingAddress();
+            }
+        });
     }
 
     private static synchronized void save() {

@@ -3,7 +3,10 @@ package com.xenocideend.wirelessromtransfer;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** What this handheld remembers: the PC it is paired with and where games and ES-DE live. */
@@ -27,8 +30,21 @@ public final class AppSettings {
     }
 
     public void savePairing(String address, String token, String pin, String pcName) {
+        // a new pairing can be a different PC, so its old addresses go
         prefs.edit().putString("address", address).putString("token", token).putString("pin", pin)
-            .putString("pc_name", pcName).apply();
+            .putString("pc_name", pcName).remove("pc_addresses").commit();
+        Api.forgetWorkingAddress();
+    }
+
+    /** Where to look for the PC, home network first and Tailscale after, as the PC last reported them. */
+    public List<String> pcAddresses() {
+        String saved = prefs.getString("pc_addresses", "");
+        List<String> reported = saved.isEmpty() ? new ArrayList<>() : Arrays.asList(saved.split("\n"));
+        return PcAddresses.order(address(), reported);
+    }
+
+    public void savePcAddresses(List<String> reported) {
+        prefs.edit().putString("pc_addresses", String.join("\n", reported)).apply();
     }
 
     public void forgetPairing() {

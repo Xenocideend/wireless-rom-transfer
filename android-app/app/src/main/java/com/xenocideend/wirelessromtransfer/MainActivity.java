@@ -355,8 +355,10 @@ public class MainActivity extends GamepadActivity implements DownloadService.Lis
                     fullNames.put(entry.getString("name"), entry.optString("fullname", entry.getString("name")));
                     labels.add(entry.optString("fullname", entry.getString("name")) + "  (" + entry.optInt("games") + ")");
                 }
+                String route = PcAddresses.describe(Api.workingAddress());
+                PairActivity.learnAddresses(settings, current);
                 main.post(() -> {
-                    connection.setText("Connected");
+                    connection.setText("Connected over " + route);
                     systemNames.clear();
                     systemNames.addAll(names);
                     systemsAdapter.clear();

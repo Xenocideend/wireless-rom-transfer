@@ -72,7 +72,17 @@ public class PairActivity extends GamepadActivity {
     static Api.Pairing pairNow(AppSettings settings, String address, String code) throws Exception {
         Api.Pairing result = new Api(address, "", "").pair(code, Build.MANUFACTURER + " " + Build.MODEL);
         settings.savePairing(address, result.token, result.fingerprint, result.pcName);
+        learnAddresses(settings, new Api(address, result.token, result.fingerprint));
         return result;
+    }
+
+    /** Asks the PC for all its addresses, so the app can switch between home wifi and Tailscale by itself. */
+    static void learnAddresses(AppSettings settings, Api api) {
+        try {
+            settings.savePcAddresses(api.addresses());
+        } catch (Exception e) {
+            // an older PC app doesn't know this request, and then the paired address is all there is
+        }
     }
 
     static String pairProblem(Exception e) {

@@ -57,4 +57,4 @@ The app fits whatever screen its on. Wide screens show systems, games and detail
 
 ## Away from home
 
-The app works anywhere the handheld can reach the PC. See [Away from home with Tailscale](away-from-home-with-tailscale.md), then in Settings choose "Pair with a PC again" and use the PC's Tailscale address.
+The app works anywhere the handheld can reach the PC. With Tailscale on both (see [Away from home with Tailscale](away-from-home-with-tailscale.md)) theres nothing to set: the app learns the PC's home and Tailscale addresses, tries home first, and switches to Tailscale by itself when home doesnt answer. The top of the library says which one its using.

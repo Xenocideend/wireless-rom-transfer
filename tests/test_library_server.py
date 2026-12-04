@@ -89,8 +89,34 @@ def test_hello_needs_no_login_and_says_nothing_about_the_library(server):
     assert status == 200 and json.loads(body)["api"] == 1 and "systems" not in json.loads(body)
 
 
+def test_a_paired_handheld_gets_every_address_with_the_port(server, monkeypatch):
+    from wireless_rom_transfer import library_server
+    monkeypatch.setattr(library_server, "local_addresses", lambda: ["192.168.1.20", "100.101.102.103"])
+    status, body, _ = call(server, "/api/addresses", token=pair(server))
+    assert status == 200
+    assert json.loads(body)["addresses"] == [f"192.168.1.20:{server.port}", f"100.101.102.103:{server.port}"]
+
+
+def test_only_hardware_and_tailscale_addresses_are_handed_out():
+    from wireless_rom_transfer.library_server import reachable_addresses
+    adapters = [
+        ("10.2.0.2", False),          # a VPN's own tunnel
+        ("192.168.1.20", True),       # Ethernet
+        ("100.101.102.103", False),    # Tailscale's adapter isn't hardware, but its range is kept
+        ("172.20.144.1", False),      # Hyper-V
+        ("127.0.0.1", True),
+        ("169.254.10.10", True),      # no address from the router
+        ("192.168.1.30", True),       # Wi-Fi as well as Ethernet
+        ("192.168.1.20", True),       # listed twice
+        ("not an address", True),
+    ]
+    assert reachable_addresses(adapters) == ["192.168.1.20", "192.168.1.30", "100.101.102.103"]
+    assert reachable_addresses([]) == []
+
+
 def test_everything_else_needs_a_paired_token(server):
-    for path in ("/api/systems", "/api/games?system=gba", "/api/cover?system=gba&key=x", "/api/file/abc"):
+    for path in ("/api/systems", "/api/addresses", "/api/games?system=gba", "/api/cover?system=gba&key=x",
+                 "/api/file/abc"):
         assert call(server, path)[0] == 401
         assert call(server, path, token="made-up")[0] == 401
     assert call(server, "/api/plan", {"system": "gba", "keys": []})[0] == 401

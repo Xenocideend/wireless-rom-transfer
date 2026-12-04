@@ -15,6 +15,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -43,13 +46,23 @@ public final class Api {
         }
     }
 
-    private final String base;
+    /** How long to wait on an address before trying the next one. The last one gets the full time. */
+    static final int QUICK_CONNECT_MS = 2500;
+    static final int CONNECT_MS = 8000;
+    /** The address that answered last, shared by every connection until the network changes. */
+    private static volatile String working = "";
+
+    private final List<String> addresses;
     private final String token;
     private final PinnedTrust trust;
     private final SSLContext ssl;
 
     public Api(String address, String token, String pin) {
-        this.base = "https://" + address;
+        this(Collections.singletonList(address), token, pin);
+    }
+
+    public Api(List<String> addresses, String token, String pin) {
+        this.addresses = new ArrayList<>(addresses);
         this.token = token == null ? "" : token;
         this.trust = new PinnedTrust(pin);
         try {
@@ -61,31 +74,85 @@ public final class Api {
     }
 
     public static Api fromSettings(AppSettings settings) {
-        return new Api(settings.address(), settings.token(), settings.pin());
+        return new Api(settings.pcAddresses(), settings.token(), settings.pin());
     }
 
-    HttpsURLConnection open(String path, String method) throws IOException {
-        HttpsURLConnection connection = (HttpsURLConnection) new URL(base + path).openConnection();
-        connection.setSSLSocketFactory(ssl.getSocketFactory());
-        // the certificate is pinned, so the name in it does not matter
-        connection.setHostnameVerifier((hostname, session) -> true);
-        connection.setConnectTimeout(8000);
-        connection.setReadTimeout(30000);
-        connection.setRequestMethod(method);
-        if (!token.isEmpty()) {
-            connection.setRequestProperty("Authorization", "Bearer " + token);
+    /** The address in use, or "" before anything has connected. */
+    public static String workingAddress() {
+        return working;
+    }
+
+    /** After a network change the home address may work again (or stop working), so start from the top. */
+    public static void forgetWorkingAddress() {
+        working = "";
+    }
+
+    /** The address that answered last first, then the rest in their usual order. */
+    static List<String> tryOrder(List<String> addresses, String working) {
+        List<String> order = new ArrayList<>();
+        if (addresses.contains(working)) {
+            order.add(working);
         }
-        return connection;
+        for (String address : addresses) {
+            if (!order.contains(address)) {
+                order.add(address);
+            }
+        }
+        return order;
+    }
+
+    /**
+     * Connects to the first address that answers with the pinned certificate. A wrong certificate counts as
+     * not answering, since away from home another machine can have the PC's home address.
+     */
+    HttpsURLConnection open(String path, String method) throws IOException {
+        return open(path, method, connection -> {});
+    }
+
+    /** Settings that have to be made before connecting, such as a body's length or a Range header. */
+    interface Prepare {
+        void apply(HttpsURLConnection connection) throws IOException;
+    }
+
+    HttpsURLConnection open(String path, String method, Prepare prepare) throws IOException {
+        List<String> order = tryOrder(addresses, working);
+        IOException last = new IOException("No address for the PC. Pair again in Settings.");
+        for (int i = 0; i < order.size(); i++) {
+            String address = order.get(i);
+            HttpsURLConnection connection = (HttpsURLConnection) new URL("https://" + address + path).openConnection();
+            connection.setSSLSocketFactory(ssl.getSocketFactory());
+            // the certificate is pinned, so the name in it does not matter
+            connection.setHostnameVerifier((hostname, session) -> true);
+            connection.setConnectTimeout(i == order.size() - 1 ? CONNECT_MS : QUICK_CONNECT_MS);
+            connection.setReadTimeout(30000);
+            connection.setRequestMethod(method);
+            if (!token.isEmpty()) {
+                connection.setRequestProperty("Authorization", "Bearer " + token);
+            }
+            prepare.apply(connection);
+            try {
+                connection.connect();
+                working = address;
+                return connection;
+            } catch (IOException e) {
+                connection.disconnect();
+                last = e;
+            }
+        }
+        throw last;
     }
 
     private JSONObject call(String path, JSONObject body) throws IOException {
-        HttpsURLConnection connection = open(path, body == null ? "GET" : "POST");
+        byte[] bytes = body == null ? null : body.toString().getBytes(StandardCharsets.UTF_8);
+        HttpsURLConnection connection = open(path, body == null ? "GET" : "POST", prepared -> {
+            if (bytes != null) {
+                prepared.setDoOutput(true);
+                prepared.setRequestProperty("Content-Type", "application/json");
+                prepared.setFixedLengthStreamingMode(bytes.length);
+            }
+        });
         try {
-            if (body != null) {
-                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
-                connection.setDoOutput(true);
-                connection.setRequestProperty("Content-Type", "application/json");
-                connection.setFixedLengthStreamingMode(bytes.length);
+            if (bytes != null) {
                 try (OutputStream out = connection.getOutputStream()) {
                     out.write(bytes);
                 }
@@ -131,6 +198,16 @@ public final class Api {
         JSONObject hello = call("/api/hello", null);
         JSONObject reply = call("/api/pair", new JSONObject().put("code", code).put("device_name", deviceName));
         return new Pairing(reply.getString("token"), trust.seenFingerprint(), hello.optString("pc", "PC"));
+    }
+
+    /** Every address the PC answers on, such as its home and Tailscale ones. */
+    public List<String> addresses() throws IOException, JSONException {
+        JSONArray list = call("/api/addresses", null).getJSONArray("addresses");
+        List<String> found = new ArrayList<>();
+        for (int i = 0; i < list.length(); i++) {
+            found.add(list.getString(i));
+        }
+        return found;
     }
 
     public JSONArray systems() throws IOException, JSONException {
@@ -204,11 +281,12 @@ public final class Api {
 
     /** Opens a planned file for download, from byte offset on (so a broken download can resume). */
     public HttpsURLConnection openFile(String fileId, long offset) throws IOException {
-        HttpsURLConnection connection = open("/api/file/" + encode(fileId), "GET");
-        connection.setReadTimeout(60000);
-        if (offset > 0) {
-            connection.setRequestProperty("Range", "bytes=" + offset + "-");
-        }
+        HttpsURLConnection connection = open("/api/file/" + encode(fileId), "GET", prepared -> {
+            prepared.setReadTimeout(60000);
+            if (offset > 0) {
+                prepared.setRequestProperty("Range", "bytes=" + offset + "-");
+            }
+        });
         int status = connection.getResponseCode();
         if (status != 200 && status != 206) {
             String message = readAll(connection.getErrorStream());

@@ -17,13 +17,17 @@ Tailscale is made by Tailscale Inc. This project isnt affiliated with them. Thei
 3. Allow the VPN connection when Android asks. Tailscale uses Android's VPN slot, so it cant run at the same time as another VPN app.
 4. The PC should now show in Tailscale's list of devices on the handheld.
 
-## 3. Pair the handheld using the Tailscale address
+## 3. Thats it
 
-1. On the PC, open Wireless ROM Transfer Tool. It lists the Tailscale address along with the home one.
-2. On the handheld, open the app's Settings and choose "Pair with a PC again".
-3. Type the PC's Tailscale address with the port, like `100.101.102.103:8765`, and a new pairing code from the PC.
+Theres nothing to change in the handheld app. Once its paired, it asks the PC for all of its addresses (home and Tailscale) and switches between them by itself. It tries the home one first, so at home downloads go straight over your wifi at full speed, and when that doesnt answer it uses Tailscale. The library screen says which one its using ("Connected over home network" or "Connected over Tailscale").
 
-The Tailscale address works at home too, so you can just use it all the time. The installer's firewall rule already allows Tailscale addresses (100.64.0.0/10).
+The app picks up the Tailscale address the next time it connects to the PC at home, so open it once at home after setting Tailscale up, before you head out. The installer's firewall rule already allows Tailscale addresses (100.64.0.0/10).
+
+If you pair while away from home, use the PC's Tailscale address with the port, like `100.101.102.103:8765`.
+
+## If the PC runs another VPN
+
+If the PC is also on a VPN like ProtonVPN, leave Tailscale going through it rather than excluding Tailscale with split tunnelling. Tailscale runs as a Windows service, and a VPN's split tunnelling can lock a service out completely (it gets stuck and never connects). Going through the VPN still works fine away from home, and at home the app uses your wifi address anyway.
 
 ## Tips
 

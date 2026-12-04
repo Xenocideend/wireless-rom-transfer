@@ -7,6 +7,7 @@ import ctypes
 import datetime
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import posixpath
@@ -14,6 +15,7 @@ import re
 import secrets
 import socket
 import ssl
+import subprocess
 import threading
 import time
 from dataclasses import asdict, dataclass, field
@@ -428,6 +430,10 @@ class _Handler(BaseHTTPRequestHandler):
         library = self.server.library
         if url.path == "/api/systems":
             self._send_json({"systems": library.systems(), "device": device.name})
+        elif url.path == "/api/addresses":
+            # every address this PC answers on, so a handheld can switch between home wifi and Tailscale
+            port = self.server.server_address[1]
+            self._send_json({"addresses": [f"{address}:{port}" for address in local_addresses()]})
         elif url.path == "/api/games":
             games = library.games(query.get("system", ""))
             self._send_json({"games": games}) if games is not None else self._error(HTTPStatus.NOT_FOUND, "no such system")
@@ -537,12 +543,75 @@ class LibraryServer:
             keep_awake(False)
 
 
-def local_addresses() -> list[str]:
-    """IPv4 addresses of this PC, for showing the user what to type on the handheld (Tailscale's 100.x included)."""
-    found = set()
+TAILSCALE_RANGE = ipaddress.ip_network("100.64.0.0/10")
+ADAPTER_QUERY = (
+    "Get-NetAdapter -IncludeHidden | Where-Object Status -eq Up | ForEach-Object { $a = $_; "
+    "Get-NetIPAddress -InterfaceIndex $a.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue | "
+    "ForEach-Object { \"$($_.IPAddress)|$($a.HardwareInterface)\" } }"
+)
+
+
+def reachable_addresses(adapters: list[tuple[str, bool]]) -> list[str]:
+    """Addresses a handheld can use: ones on real network hardware, and Tailscale's.
+
+    Other virtual adapters, like a VPN's own tunnel or Hyper-V's, are left out, since a handheld can't reach
+    the PC through them and would only wait on them before trying an address that works.
+    """
+    kept = []
+    for address, hardware in adapters:
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            continue
+        if ip.is_loopback or ip.is_link_local or ip.version != 4:
+            continue
+        if (hardware or ip in TAILSCALE_RANGE) and address not in kept:
+            kept.append(address)
+    # home network first, then Tailscale, the order a handheld tries them in
+    return sorted(kept, key=lambda a: (ipaddress.ip_address(a) in TAILSCALE_RANGE, ipaddress.ip_address(a)))
+
+
+def _windows_adapters() -> list[tuple[str, bool]] | None:
     try:
-        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            found.add(info[4][0])
-    except OSError:
-        pass
-    return sorted(a for a in found if not a.startswith("127."))
+        listed = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ADAPTER_QUERY],
+                                capture_output=True, text=True, timeout=15, creationflags=0x08000000)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    adapters = []
+    for line in listed.stdout.splitlines():
+        address, _, hardware = line.strip().partition("|")
+        if address:
+            adapters.append((address, hardware == "True"))
+    return adapters or None
+
+
+ADDRESS_CACHE_SECONDS = 60
+_address_cache: tuple[float, list[str]] = (0.0, [])
+
+
+def local_addresses() -> list[str]:
+    """IPv4 addresses of this PC a handheld can reach: home network ones first, then Tailscale's 100.x.
+
+    Asking Windows takes a second or so, and the window asks on every refresh, so the answer is kept a minute.
+    """
+    global _address_cache
+    checked, addresses = _address_cache
+    if addresses and time.monotonic() - checked < ADDRESS_CACHE_SECONDS:
+        return list(addresses)
+    addresses = _find_addresses()
+    _address_cache = (time.monotonic(), addresses)
+    return list(addresses)
+
+
+def _find_addresses() -> list[str]:
+    adapters = _windows_adapters() if os.name == "nt" else None
+    if adapters is None:
+        # without adapter details every address counts as reachable
+        found = set()
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                found.add(info[4][0])
+        except OSError:
+            pass
+        adapters = [(address, True) for address in found]
+    return reachable_addresses(adapters)
