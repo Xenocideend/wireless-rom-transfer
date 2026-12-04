@@ -1,0 +1,27 @@
+Wireless ROM Transfer Tool
+
+Free software under the GNU General Public License v3.0, with no warranty.
+Source, guides and full credits: github.com/Xenocideend/wireless-rom-transfer
+
+NOT AFFILIATED
+This project is not affiliated with, endorsed by, sponsored by or connected to any of the projects, teams, companies or developers named here. Their names and trademarks belong to their owners and are only used to say what this app works with.
+
+THANKS TO
+
+ES-DE (EmulationStation Desktop Edition), by Leon Styhre and the ES-DE contributors. This app puts games, game list entries and media where ES-DE looks for them. es-de.org
+
+ROCKNIX and its contributors, for the media layout this app's PC side follows. rocknix.org
+
+Tailscale, by Tailscale Inc., which lets this app reach your PC away from home. Not included, install it separately. tailscale.com
+
+Syncthing, by the Syncthing Foundation and contributors, and Syncthing-Fork for Android, by its maintainers, which can keep your saves in step with the PC. Not included, install it separately. syncthing.net
+
+No-Intro, whose file naming the region filter reads. no-intro.org
+
+Retroid, makers of the Retroid Pocket handhelds this was tested on.
+
+BUILT WITH
+The Android SDK, Gradle and the Android Gradle Plugin (Apache-2.0). This app has no third-party libraries in it.
+I built it with the help of Claude Code by Anthropic.
+
+The PC app includes Python, Qt and PySide6, cryptography, OpenSSL and Unidecode, each under its own licence. The full list is in its About and credits window and in CREDITS.md.

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..takeover import Takeover
+from .about_dialog import AboutDialog
 from .app_icon import app_icon
 from .controller import Controller
 from .setup_wizard import SetupWizard
@@ -41,12 +42,13 @@ class MainWindow(QMainWindow):
         self.devices = QListWidget()
         self.remove_button = QPushButton("Remove handheld")
         self.setup_button = QPushButton("Settings and setup…")
+        self.about_button = QPushButton("About and credits")
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(500)
 
         server_row = QHBoxLayout()
-        for widget in (self.start_button, self.stop_button, self.setup_button):
+        for widget in (self.start_button, self.stop_button, self.setup_button, self.about_button):
             server_row.addWidget(widget)
         server_row.addStretch()
         code_row = QHBoxLayout()
@@ -76,6 +78,7 @@ class MainWindow(QMainWindow):
         self.scan_button.clicked.connect(controller.scan_library)
         self.remove_button.clicked.connect(self.remove_device)
         self.setup_button.clicked.connect(lambda: self.run_setup(Takeover()))
+        self.about_button.clicked.connect(lambda: AboutDialog(self).exec())
         controller.changed.connect(self.refresh)
         controller.request_logged.connect(self.log.appendPlainText)
         controller.scan_progress.connect(self.library.setText)

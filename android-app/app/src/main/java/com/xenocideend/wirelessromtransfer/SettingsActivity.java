@@ -50,6 +50,7 @@ public class SettingsActivity extends GamepadActivity {
         });
         findViewById(R.id.run_setup).setOnClickListener(v ->
             startActivity(new Intent(this, SetupActivity.class).putExtra(SetupActivity.FROM_START, true)));
+        findViewById(R.id.about).setOnClickListener(v -> startActivity(new Intent(this, AboutActivity.class)));
         setUpSizeChoice();
         startFocusOn(findViewById(savedInstanceState == null ? R.id.save : R.id.ui_size));
     }

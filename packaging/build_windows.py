@@ -40,6 +40,7 @@ def main() -> int:
         "--name", "WirelessRomTransfer", "--icon", str(BUILD / "icon.ico"),
         "--distpath", str(BUILD / "dist"), "--workpath", str(BUILD / "work"), "--specpath", str(BUILD),
         "--paths", str(ROOT), "--exclude-module", "tkinter", "--exclude-module", "pytest",
+        "--add-data", f"{ROOT / 'CREDITS.md'};.", "--add-data", f"{ROOT / 'LICENSE'};.",
         "packaging/launch.py")
     run(str(iscc), f"/DAppVersion={version()}", "packaging/installer.iss")
     print("Installer:", next((BUILD / "installer").glob(f"*{version()}.exe")))

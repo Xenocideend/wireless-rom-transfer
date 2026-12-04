@@ -23,4 +23,8 @@ It lands in `build/installer`.
 
 The handheld app is in `android-app` (Android 11 or newer). Build it with `gradlew assembleDebug` and install the APK. Its own setup asks for file access, finds the ES-DE folders on the handheld, and pairs with the PC. It works with a controller everywhere (A, B, X, Y, the shoulders and START all do something, and each screen shows which), and it fits any screen size, from phones to the dual screen Retroid Pocket Duo, with a screen size setting on top of that.
 
+The full guides are in [docs](docs/README.md), including setting up [Tailscale](docs/away-from-home-with-tailscale.md) so it works away from home, and [Syncthing](docs/syncing-saves-with-syncthing.md) to keep your saves in step between the PC and the handheld.
+
 Ive used it with my Retroid Pocket Duo. I built it with Claude Code.
+
+It stands on a lot of other peoples work, so see [CREDITS](CREDITS.md). Im not affiliated with ES-DE, ROCKNIX, Tailscale, Syncthing, Retroid or any of the other projects or teams mentioned here. It's free software under the [GPL-3.0](LICENSE).

@@ -273,6 +273,16 @@ def test_wizard_sets_up_scans_and_a_handheld_pairs(qapp, tmp_path, library, monk
         wizard.close()
 
 
+def test_about_shows_the_credits_and_the_licence(qapp):
+    from wireless_rom_transfer.ui.about_dialog import AboutDialog
+
+    dialog = AboutDialog()
+    text = dialog.credits.toPlainText()
+    assert "Not affiliated" in text and "ES-DE" in text and "Tailscale" in text and "Syncthing" in text
+    dialog.show_licence()
+    assert "GNU GENERAL PUBLIC LICENSE" in dialog.credits.toPlainText()
+
+
 def test_a_port_in_use_says_so(qapp, tmp_path, library):
     from wireless_rom_transfer.ui.controller import Controller
 
