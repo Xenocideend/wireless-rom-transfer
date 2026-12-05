@@ -350,7 +350,7 @@ public class DownloadService extends Service {
             return "The PC doesn't have this game any more";
         }
         JSONObject game = games.getJSONObject(0);
-        List<String> roots = Arrays.asList(settings.romRoot(), settings.esdeHome());
+        List<String> roots = settings.gameRoots();
         JSONArray files = game.getJSONArray("files");
         long total = 0;
         long romBytes = 0;
@@ -402,7 +402,7 @@ public class DownloadService extends Service {
             return "The PC doesn't have this game any more, so this app can't tell which files are its";
         }
         JSONObject game = games.getJSONObject(0);
-        List<String> roots = Arrays.asList(settings.romRoot(), settings.esdeHome());
+        List<String> roots = settings.gameRoots();
         String systemFolder = settings.romRoot() + "/" + item.system;
         JSONArray files = game.getJSONArray("files");
         File gameFolder = new File(game.optString("device_path"));

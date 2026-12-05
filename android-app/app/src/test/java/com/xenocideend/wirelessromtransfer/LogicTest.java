@@ -122,6 +122,28 @@ public class LogicTest {
         assertEquals(new File(storage, "emulated/0/ES-DE").getAbsolutePath(), StorageFinder.findEsdeHome(storage));
     }
 
+    @Test public void customMediaFolderIsReadFromEsdeSettings() throws Exception {
+        File settings = temp.newFile("es_settings.xml");
+        write(settings, "<?xml version=\"1.0\"?>\n<string name=\"MediaDirectory\" value=\"/storage/1234-ABCD/ES-DE/downloaded_media/\" />\n");
+        assertEquals("/storage/1234-ABCD/ES-DE/downloaded_media", EsdeSettings.mediaDirectory(settings));
+    }
+
+    @Test public void defaultMediaFolderWhenEsdeSettingIsEmptyRelativeOrMissing() throws Exception {
+        assertEquals("", EsdeSettings.mediaDirectoryFrom("<string name=\"MediaDirectory\" value=\"\" />"));
+        assertEquals("", EsdeSettings.mediaDirectoryFrom("<string name=\"MediaDirectory\" value=\"%ESPATH%/media\" />"));
+        assertEquals("", EsdeSettings.mediaDirectoryFrom("<string name=\"ROMDirectory\" value=\"/storage/X/ROMs\" />"));
+        assertEquals("", EsdeSettings.mediaDirectory(new File(temp.getRoot(), "missing.xml")));
+        assertEquals("/a/Tom & Jerry", EsdeSettings.mediaDirectoryFrom("<string name=\"MediaDirectory\" value=\"/a/Tom &amp; Jerry\" />"));
+    }
+
+    @Test public void mediaOnTheCardIsAnAllowedFolderButNothingElseIs() {
+        List<String> roots = AppSettings.gameRoots("/storage/1234-ABCD/ROMs", "/storage/emulated/0/ES-DE",
+            "/storage/1234-ABCD/ES-DE/downloaded_media");
+        assertTrue(SafePaths.isAllowed("/storage/1234-ABCD/ES-DE/downloaded_media/atari2600/covers/Game.png", roots));
+        assertFalse(SafePaths.isAllowed("/storage/1234-ABCD/ES-DE/settings/es_settings.xml", roots));
+        assertEquals(2, AppSettings.gameRoots("/r", "/e", "/e/downloaded_media").size());
+    }
+
     @Test public void gameDetailsLineAndSearch() throws Exception {
         GameItem game = new GameItem("gba", new JSONObject().put("key", "Pokemon Red.gba").put("name", "Pokémon Red")
             .put("size", 8388608).put("releasedate", "19980928T000000").put("genre", "RPG").put("players", "1"));

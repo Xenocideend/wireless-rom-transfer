@@ -98,8 +98,26 @@ public final class AppSettings {
         return esdeHome().isEmpty() ? "" : esdeHome() + "/gamelists";
     }
 
+    /** ES-DE's media folder: its MediaDirectory setting if one is set, otherwise downloaded_media in its home. */
     public String mediaRoot() {
-        return esdeHome().isEmpty() ? "" : esdeHome() + "/downloaded_media";
+        if (esdeHome().isEmpty()) {
+            return "";
+        }
+        String custom = EsdeSettings.mediaDirectory(new java.io.File(esdeHome(), "settings/es_settings.xml"));
+        return custom.isEmpty() ? esdeHome() + "/downloaded_media" : custom;
+    }
+
+    /** The folders downloads may write into and removals may delete from. */
+    public List<String> gameRoots() {
+        return gameRoots(romRoot(), esdeHome(), mediaRoot());
+    }
+
+    static List<String> gameRoots(String romRoot, String esdeHome, String mediaRoot) {
+        List<String> roots = new ArrayList<>(Arrays.asList(romRoot, esdeHome));
+        if (!mediaRoot.isEmpty() && !SafePaths.isAllowed(mediaRoot, roots)) {
+            roots.add(mediaRoot);
+        }
+        return roots;
     }
 
     static String trimSlash(String path) {
